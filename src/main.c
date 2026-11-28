@@ -108,7 +108,7 @@ int do_command(char* file, struct thrpy_args* thargs) {
     rpy_autoconf(rpy, buf);
     if (rpy->gamecode == THNA) {
         fprintf(stderr, "Unable to detect supported game.\n");
-        return 1;
+        goto ret_fail;
     }
 
     if (!thargs->pack_mode && !thargs->parse) {
@@ -138,7 +138,7 @@ ret_fail:
 ret:
     rpybuf_destroy(buf);
     rpy_destroy(rpy);
-    return 0;
+    return status;
 }
 
 int main(int argc, char* argv[]) {
@@ -165,15 +165,16 @@ int main(int argc, char* argv[]) {
         .is_raw = false,
     };
 
+    int status = 0;
     if (argp_parse(&argp, argc, argv, 0, NULL, &thargs) == 0) {
         const char* prev = NULL;
         char* arg;
         while ((arg = argz_next(thargs.argz, thargs.argz_len, prev)) != NULL) {
-            do_command(arg, &thargs);
+            status = do_command(arg, &thargs);
             prev = arg;
         }
         free(thargs.argz);
     }
 
-    return 0;
+    return status;
 }
