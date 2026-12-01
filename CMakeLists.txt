@@ -26,6 +26,15 @@ if(WIN32)
 endif()
 list(APPEND THRPY_DEPENDENCIES kaitai_struct_cpp_stl_runtime)
 
+if(WIN32)
+    FetchContent_Declare(
+        argp_standalone
+        GIT_REPOSITORY  https://github.com/tom42/argp-standalone.git
+        GIT_TAG         59bd651a4d956934cecc84eb6646e50cb234768e # v1.2.0
+    )
+list(APPEND THRPY_DEPENDENCIES argp_standalone)
+endif()
+
 FetchContent_MakeAvailable(${THRPY_DEPENDENCIES})
 
 set(GEN_DIR "${CMAKE_BINARY_DIR}/generated")
@@ -163,6 +172,9 @@ target_link_libraries(
     ${TARGET_BIN}
     PRIVATE ${PROJECT_NAME}
 )
+if(WIN32)
+    target_link_libraries(${TARGET_BIN} PRIVATE argp-standalone)
+endif()
 
 # Test
 if (thrpy_BUILD_TESTS)
