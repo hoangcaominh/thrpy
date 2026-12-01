@@ -19,10 +19,10 @@ static time_t to_utc_time(const tm& tms) {
 google::protobuf::Timestamp date_to_timestamp(const std::string& date, const char* fmt) {
     time_t now = std::time(nullptr);
     const tm* current = std::gmtime(&now);
-    tm tms = {
-        // Set default year to current year or year 2000 because of PCB
-        .tm_year = current != nullptr ? current->tm_year : 100
-    };
+    tm tms = {};
+    // Set default year to current year or year 2000 because of PCB
+    tms.tm_year = current != nullptr ? current->tm_year : 100;
+
     std::istringstream iss(date);
     iss >> std::get_time(&tms, fmt);
     time_t time = to_utc_time(tms);
