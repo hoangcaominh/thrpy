@@ -2,8 +2,8 @@
 #include "thrpy.h"
 #include <stdbool.h>
 #include <stdio.h>
+#include <string.h>
 #include <argp.h>
-#include <argz.h>
 
 #define OPT_NAME_PACK "pack"
 #define OPT_KEY_PACK 'z'
@@ -29,8 +29,7 @@ const struct argp_option OPT_INFO = { OPT_NAME_INFO, OPT_KEY_INFO, "INFO", 0, "p
 const struct argp_option OPT_RAW = { OPT_NAME_RAW, OPT_KEY_RAW, NULL, 0, "mark the input file as raw (unpacked)" };
 
 struct thrpy_args {
-    char* argz;
-    size_t argz_len;
+    char* file;
     int pack_mode;
     char* outfile;
     bool parse;
@@ -70,16 +69,15 @@ static int parse_opt(int key, char* arg, struct argp_state* state) {
             a->is_raw = true;
             break;
         case ARGP_KEY_INIT:
-            a->argz = NULL;
-            a->argz_len = 0;
+            a->file = NULL;
             break;
         case ARGP_KEY_ARG: {
-            argz_add(&a->argz, &a->argz_len, arg);
+            if (state->arg_num == 0)
+                a->file = arg;
             break;
         }
         case ARGP_KEY_END: {
-            size_t count = argz_count(a->argz, a->argz_len);
-            if (count != 1) {
+            if (state->arg_num != 1) {
                 argp_failure(state, 1, 0, "invalid number of arguments");
             }
             break;
@@ -167,13 +165,7 @@ int main(int argc, char* argv[]) {
 
     int status = 0;
     if (argp_parse(&argp, argc, argv, 0, NULL, &thargs) == 0) {
-        const char* prev = NULL;
-        char* arg;
-        while ((arg = argz_next(thargs.argz, thargs.argz_len, prev)) != NULL) {
-            status = do_command(arg, &thargs);
-            prev = arg;
-        }
-        free(thargs.argz);
+        status = do_command(thargs.file, &thargs);
     }
 
     return status;
