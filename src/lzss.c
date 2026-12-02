@@ -152,7 +152,7 @@ loop_end:
         fprintf(stderr, "LZSS data read bytes mismatch or out buffer is too small\n");
     bitstream_destroy(bs);
 
-    mempcpy(out, tmp, bytes_written);
+    memcpy(out, tmp, bytes_written);
     free(tmp);
     return bytes_written;
 }

@@ -14,7 +14,8 @@ struct bitstream* bitstream_init_reader(const uint8_t* data, size_t size) {
     if (!reader)
         return NULL;
 
-    if ((reader->data = (uint8_t*)calloc(size, sizeof(*reader->data))) == NULL) {
+    reader->data = (uint8_t*)calloc(size, sizeof(*reader->data));
+    if (!reader->data) {
         free(reader);
         return NULL;
     }
@@ -80,7 +81,7 @@ bool bitstream_reserve(struct bitstream* bs, size_t newsize) {
     if (!bs)
         return false;
 
-    uint8_t* data = reallocarray(bs->data, newsize, 1);
+    uint8_t* data = (uint8_t*)realloc(bs->data, newsize);
     if (!data)
         return false;
 

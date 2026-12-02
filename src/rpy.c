@@ -39,7 +39,7 @@ size_t rpy_unpack(const Rpy* rpy, const RpyBuf* buf, RpyBuf* out) {
     };
     size_t size = rpy->unpack_fn(&tmp);
     // Shrink array to data size
-    tmp.data = (uint8_t*)reallocarray(tmp.data, size, 1);
+    tmp.data = (uint8_t*)realloc(tmp.data, size);
 
     if (out->data)
         free(out->data);
@@ -67,7 +67,7 @@ size_t rpy_pack(const Rpy* rpy, const RpyBuf* buf, RpyBuf* out) {
     };
     size_t size = rpy->pack_fn(&tmp);
     // Shrink array to data size
-    tmp.data = (uint8_t*)reallocarray(tmp.data, size, 1);
+    tmp.data = (uint8_t*)realloc(tmp.data, size);
 
     if (out->data)
         free(out->data);
