@@ -1,7 +1,7 @@
 Thrpy
 ===
 
-This is a cli tool for unpacking, extracting data and repacking Touhou Project replay files.
+thrpy (pronounced therapy) is a cli tool for unpacking, extracting data and repacking Touhou Project replay files.
 
 Install
 ---
