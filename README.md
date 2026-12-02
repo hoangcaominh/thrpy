@@ -1,8 +1,24 @@
 Thrpy
 ===
 
-This is a tool for unpacking, parsing data and repacking Touhou Project replay files.
-This tool currently runs on Unix-based operating system only.
+This is a cli tool for unpacking, extracting data and repacking Touhou Project replay files.
+
+Install
+---
+
+For pre-built binaries, go to the [Release page](https://github.com/hoangcaominh/thrpy/releases/) and install the latest version that matches your device architecture.
+
+Alternatively, you can build this project and install the program from source.
+Please follow [Dependencies](#dependencies) and [Build from source](#build-from-source) sections on how to build this project from source.
+
+Basic usage
+---
+
+- Display help message: `thrpy --help`
+- Extracting replay information: `thrpy file.rpy`
+- Extract replay and stage information: `thrpy -ir -is file.rpy`
+- Unpack a replay: `thrpy --unpack -o unpacked.rpy.raw file.rpy`
+- Repack a replay: `thrpy --pack -o file.rpy unpacked.rpy.raw`
 
 Dependencies
 ---
@@ -18,7 +34,7 @@ This project depends on [protobuf](https://protobuf.dev/) for serializing and de
 Clone the [repository](https://github.com/protocolbuffers/protobuf) to the system, then build and install the library before building this project.
 Follow the [CMake installation guide](https://github.com/protocolbuffers/protobuf/blob/main/cmake/README.md) for more details.
 
-How to build and install
+Build from source
 ---
 
 **NOTE**: If you have protobuf installed system-wide instead of using the installation prefix as instructed by the guide, drop the `-DCMAKE_PREFIX_PATH` flag in the command.
