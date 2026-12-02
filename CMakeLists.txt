@@ -155,9 +155,9 @@ target_include_directories(
 )
 target_link_libraries(
     ${PROJECT_NAME}
-    PRIVATE
-        kaitai_struct_cpp_stl_runtime
+    PUBLIC
         protobuf::libprotobuf
+        kaitai_struct_cpp_stl_runtime
 )
 
 # Executable
@@ -170,11 +170,10 @@ target_include_directories(
 )
 target_link_libraries(
     ${TARGET_BIN}
-    PRIVATE ${PROJECT_NAME}
+    PRIVATE
+        ${PROJECT_NAME}
+        $<$<CXX_COMPILER_ID:MSVC>:argp-standalone>
 )
-if(WIN32)
-    target_link_libraries(${TARGET_BIN} PRIVATE argp-standalone)
-endif()
 
 # Test
 if (thrpy_BUILD_TESTS)
