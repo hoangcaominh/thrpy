@@ -19,32 +19,21 @@ jobs:
       fail-fast: false
       matrix:
         build_type: [Release]
-        os: [ubuntu-24.04, ubuntu-24.04-arm]
+        os: [ubuntu-24.04, ubuntu-24.04-arm, windows-2022]
         include:
           - name: Linux x64
             os: ubuntu-24.04
-            arch: ""
             cache: linux-x64
-            c_compiler: gcc
-            cpp_compiler: g++
+            cmake_args: ""
           - name: Linux ARM64
             os: ubuntu-24.04-arm
-            arch: ""
             cache: linux-arm64
-            c_compiler: gcc
-            cpp_compiler: g++
-          # - name: Windows x64
-          #   os: windows-2022
-          #   arch: "-A x64"
-          #   cache: windows-x64
-          #   c_compiler: cl
-          #   cpp_compiler: cl
-          # - name: Windows x86
-          #   os: windows-2022
-          #   arch: "-A Win32"
-          #   cache: windows-x86
-          #   c_compiler: cl
-          #   cpp_compiler: cl
+            cmake_args: ""
+          - name: Windows x64
+            os: windows-2022
+            build_type: Release
+            cache: windows-x64-vs2022
+            cmake_args: '-G "Visual Studio 17 2022" -A x64'
 
     defaults:
       run:
@@ -79,7 +68,12 @@ jobs:
         echo "$RUNNER_TEMP/ksc/kaitai-struct-compiler-${KAITAI_COMPILER_VERSION}/bin" >> "$GITHUB_PATH"
 
     - name: Verify kaitai-struct-compiler
-      run: kaitai-struct-compiler --version
+      run: |
+        if [ "$RUNNER_OS" = "Windows" ]; then
+          MSYS_NO_PATHCONV=1 cmd /c "kaitai-struct-compiler.bat --version"
+        else
+          kaitai-struct-compiler --version
+        fi
 
     - name: Cache protobuf install
       id: cache-protobuf
@@ -94,7 +88,8 @@ jobs:
         set -euxo pipefail
         git clone --depth 1 --branch "$PROTOBUF_VERSION" https://github.com/protocolbuffers/protobuf.git protobuf-src
         cmake -S protobuf-src -B protobuf-build \
-          ${{ matrix.arch }} \
+          ${{ matrix.cmake_args }} \
+          -DCMAKE_CXX_STANDARD=17 \
           -DCMAKE_BUILD_TYPE=Release \
           -DCMAKE_INSTALL_PREFIX="$GITHUB_WORKSPACE/protobuf-prefix" \
           -Dprotobuf_BUILD_TESTS=OFF
@@ -104,7 +99,7 @@ jobs:
     - name: Configure thrpy
       run: >
         cmake -S . -B build
-        ${{ matrix.arch }}
+        ${{ matrix.cmake_args }}
         -DCMAKE_BUILD_TYPE=Release
         -DCMAKE_PREFIX_PATH="$GITHUB_WORKSPACE/protobuf-prefix"
         -Dthrpy_BUILD_TESTS=ON
