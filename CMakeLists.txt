@@ -4,6 +4,12 @@ project(thrpy VERSION 0.0.1)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+if(MSVC)
+    # Enforce policy to use CMAKE_MSVC_RUNTIME_LIBRARY
+    cmake_policy(SET CMP0091 NEW)
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+endif()
+
 # Download and configure dependencies
 set(THRPY_DEPENDENCIES)
 include(FetchContent)
@@ -32,7 +38,7 @@ if(WIN32)
         GIT_REPOSITORY  https://github.com/tom42/argp-standalone.git
         GIT_TAG         59bd651a4d956934cecc84eb6646e50cb234768e # v1.2.0
     )
-list(APPEND THRPY_DEPENDENCIES argp_standalone)
+    list(APPEND THRPY_DEPENDENCIES argp_standalone)
 endif()
 
 FetchContent_MakeAvailable(${THRPY_DEPENDENCIES})
