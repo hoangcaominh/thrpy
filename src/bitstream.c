@@ -85,10 +85,10 @@ bool bitstream_reserve(struct bitstream* bs, size_t newsize) {
     if (!data)
         return false;
 
-    if (newsize > bs->capacity) {
-        memset(data + bs->capacity, 0, newsize - bs->capacity);
-    }
-    // bs->bitcount
+    if (newsize <= bs->capacity)
+        return false;
+
+    memset(data + bs->capacity, 0, newsize - bs->capacity);
     bs->capacity = newsize;
     bs->data = data;
 
