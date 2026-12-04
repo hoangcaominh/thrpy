@@ -100,7 +100,7 @@ void bitstream_write(struct bitstream* bs, bool bit) {
         return;
 
     if (bs->bitcount >= bs->capacity * 8)
-        bitstream_reserve(bs, bs->capacity + 1);
+        bitstream_reserve(bs, bs->capacity * 2);
 
     uint8_t* it = bs->data + bs->pos / 8;
     uint8_t mask = bit << (7 - bs->pos % 8);
