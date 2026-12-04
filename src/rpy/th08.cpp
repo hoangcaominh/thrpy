@@ -12,6 +12,7 @@
 
 using namespace thrpy;
 
+static const size_t USERDATA_PTR_OFFSET = 12;
 static const size_t KEY_OFFSET = 21;
 static const size_t CRYPT_OFFSET = 24;
 static const size_t LZSS_OFFSET = 104;
@@ -20,7 +21,7 @@ static size_t unpack(RpyBuf* buf) {
     if (!buf || buf->size < LZSS_OFFSET || buf->capacity < LZSS_OFFSET)
         return 0;
 
-    uint32_t userdata_offset = *(uint32_t*)(buf->data + 12);
+    uint32_t userdata_offset = *(uint32_t*)(buf->data + USERDATA_PTR_OFFSET);
     if (buf->size < userdata_offset)
         return 0;
 
@@ -53,7 +54,7 @@ static size_t unpack(RpyBuf* buf) {
     free(userdata);
 
     size_t sizediff = decomp_size - comp_size;
-    *(uint32_t*)(buf->data + 0xC) += sizediff;
+    *(uint32_t*)(buf->data + USERDATA_PTR_OFFSET) += sizediff;
     buf->size += sizediff;
 
     return buf->size;
@@ -66,6 +67,9 @@ static size_t pack(RpyBuf* buf) {
     // Could also use USER magic
     uint32_t decomp_size = *(uint32_t*)(buf->data + 28);
     uint32_t userdata_offset = LZSS_OFFSET + decomp_size;
+    if (buf->size < userdata_offset)
+        return 0;
+
     uint8_t* ptr_lzss = buf->data + LZSS_OFFSET;
 
     size_t comp_size = rpy_lzss(
@@ -86,7 +90,7 @@ static size_t pack(RpyBuf* buf) {
     );
 
     size_t sizediff = comp_size - decomp_size;
-    *(uint32_t*)(buf->data + 0xC) += sizediff;
+    *(uint32_t*)(buf->data + USERDATA_PTR_OFFSET) += sizediff;
     buf->size += sizediff;
 
     return buf->size;
