@@ -53,7 +53,7 @@ static size_t unpack(RpyBuf* buf) {
     );
     free(userdata);
 
-    size_t sizediff = decomp_size - comp_size;
+    long sizediff = decomp_size - comp_size;
     *(uint32_t*)(buf->data + USERDATA_PTR_OFFSET) += sizediff;
     buf->size += sizediff;
 
@@ -89,7 +89,7 @@ static size_t pack(RpyBuf* buf) {
         buf->size - userdata_offset
     );
 
-    size_t sizediff = comp_size - decomp_size;
+    long sizediff = comp_size - decomp_size;
     *(uint32_t*)(buf->data + USERDATA_PTR_OFFSET) += sizediff;
     buf->size += sizediff;
 
