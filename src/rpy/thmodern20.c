@@ -36,7 +36,9 @@ size_t unpack_thmodern20(RpyBuf* buf, RpyModernKey* key1, RpyModernKey* key2) {
     );
     free(userdata);
 
-    buf->size = buf->size - comp_size + decomp_size;
+    long sizediff = decomp_size - comp_size;
+    *(uint32_t*)(buf->data + USERDATA_PTR_OFFSET) += sizediff;
+    buf->size += sizediff;
     return buf->size;
 }
 
@@ -60,6 +62,8 @@ size_t pack_thmodern20(RpyBuf* buf, RpyModernKey* key1, RpyModernKey* key2) {
         buf->size - userdata_offset
     );
 
-    buf->size = buf->size - decomp_size + comp_size;
+    long sizediff = comp_size - decomp_size;
+    *(uint32_t*)(buf->data + USERDATA_PTR_OFFSET) += sizediff;
+    buf->size += sizediff;
     return buf->size;
 }
