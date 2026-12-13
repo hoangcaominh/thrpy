@@ -20,3 +20,4 @@ seq:
         0x0103: th06_c
         0x010B: th06_nc
         0x010F: th06_nc
+        0x0200: th06_nc
