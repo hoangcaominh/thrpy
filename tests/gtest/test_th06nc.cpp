@@ -8,10 +8,13 @@ namespace {
 class TestTh06nc : public TestRpy {};
 
 const char* REPLAYS[] = {
+    // v1.07
     "th6_01.rpy",   // main game
     "th6_02.rpy",   // extra
     "th6_03.rpy",   // challenge
     "th6_04.rpy",   // spell practice
+    // v1.08
+    "th6_05.rpy",
 };
 const size_t REPLAYS_SIZE = sizeof(REPLAYS) / sizeof(REPLAYS[0]);
 
