@@ -64,7 +64,7 @@ jobs:
         curl -sSL -o "$KSC_ZIP" \
           "https://github.com/kaitai-io/kaitai_struct_compiler/releases/download/${KAITAI_COMPILER_VERSION}/kaitai-struct-compiler-${KAITAI_COMPILER_VERSION}.zip"
         mkdir -p "$RUNNER_TEMP/ksc"
-        unzip -q "$KSC_ZIP" -d "$RUNNER_TEMP/ksc"
+        (cd "$RUNNER_TEMP/ksc" && cmake -E tar xf "$KSC_ZIP")
         echo "$RUNNER_TEMP/ksc/kaitai-struct-compiler-${KAITAI_COMPILER_VERSION}/bin" >> "$GITHUB_PATH"
 
     - name: Verify kaitai-struct-compiler
