@@ -14,10 +14,18 @@ seq:
     type: u2
   - id: body
     type:
-      switch-on: version
+      switch-on: |
+        version == 0x0102 ? edition::original
+        : version == 0x0103 ? edition::classic
+        : version >= 0x010B ? edition::new_classic
+        : edition::unknown
       cases:
-        0x0102: th06_o
-        0x0103: th06_c
-        0x010B: th06_nc
-        0x010F: th06_nc
-        0x0200: th06_nc
+        'edition::original': th06_o
+        'edition::classic': th06_c
+        'edition::new_classic': th06_nc
+enums:
+  edition:
+    0: unknown
+    1: original
+    2: classic
+    3: new_classic
