@@ -1,5 +1,5 @@
 meta:
-  id: th06_o
+  id: body_th06c
   endian: le
   bit-endian: le
 seq:
@@ -46,6 +46,8 @@ seq:
   - id: slowdown3
     type: f4
     doc: slowdown3 = slowdown = 2.34
+  - id: unknown_4
+    type: u4
   - id: stage_offsets
     type: stage_pointer
     repeat: expr
@@ -55,7 +57,7 @@ types:
     seq:
       - id: offset
         doc: Absolute offset to stage blocks
-        type: u4
+        type: u8
     instances:
       # See https://github.com/kaitai-io/kaitai_struct/issues/14
       # for an explanation of this pattern.
@@ -63,13 +65,13 @@ types:
         io: _root._io
         pos: offset
         type: stage_header
-        size: 16
+        size: 20
         if: offset != 0
       input_frames:
         io: _root._io
-        pos: offset + 16
+        pos: offset + 20
         type: input_frame
-        size: 8
+        size: 12
         repeat: until
         repeat-until: _.frame_num == 9999999
   stage_header:

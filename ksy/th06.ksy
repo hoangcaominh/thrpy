@@ -4,9 +4,9 @@ meta:
   endian: le
   bit-endian: le
   imports:
-    - th06_o
-    - th06_c
-    - th06_nc
+    - body_th06
+    - body_th06c
+    - body_th06nc_v107
 seq:
   - id: magic
     contents: T6RP
@@ -17,15 +17,15 @@ seq:
       switch-on: |
         version == 0x0102 ? edition::original
         : version == 0x0103 ? edition::classic
-        : version >= 0x010B ? edition::new_classic
+        : version >= 0x010F ? edition::new_classic_v107
         : edition::unknown
       cases:
-        'edition::original': th06_o
-        'edition::classic': th06_c
-        'edition::new_classic': th06_nc
+        'edition::original': body_th06
+        'edition::classic': body_th06c
+        'edition::new_classic_v107': body_th06nc_v107
 enums:
   edition:
     0: unknown
     1: original
     2: classic
-    3: new_classic
+    3: new_classic_v107

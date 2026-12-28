@@ -1,5 +1,5 @@
 meta:
-  id: th06_nc
+  id: body_th06nc_v108
   endian: le
 seq:
   - id: mode
@@ -43,6 +43,12 @@ seq:
     type: f4
   - id: padding2
     size: 4
+  - id: version_major
+    type: u2
+  - id: version_minor
+    type: u2
+  - id: unknown_5
+    size: 28
   - id: stage_offsets
     type: stage_pointer
     repeat: expr

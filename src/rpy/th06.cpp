@@ -15,20 +15,34 @@ static const size_t CRYPT_OFFSET = 15;
 static const size_t KEY_OFFSET_NC = 0x12;
 static const size_t CRYPT_OFFSET_NC = 0x13;
 
-static th06::Edition get_edition(const RpyBuf* buf) {
+static th06::Version get_version(const RpyBuf* buf) {
     if (buf->size < 6)
-        return th06::EDITION_UNDEFINED;
+        return th06::VER_UNKNOWN;
 
+    // Get file version
     uint16_t version = *(uint16_t*)(buf->data + 4);
     if (version == 0x0102) // Original
-        return th06::EDITION_ORIGINAL;
+        return th06::VER_102;
     else if (version == 0x0103) // Classic
-        return th06::EDITION_CLASSIC;
-    else if (version >= 0x010B) // New Classic
-        return th06::EDITION_NEW_CLASSIC;
+        return th06::VER_103;
+    else if (version >= 0x010B) // New Classic 1.07
+        return th06::VER_107;
 
     // Rip replay
-    return th06::EDITION_UNDEFINED;
+    return th06::VER_UNKNOWN;
+}
+
+static th06::Edition get_edition(const th06::Version version) {
+    switch (version) {
+        case th06::VER_102:
+            return th06::EDITION_ORIGINAL;
+        case th06::VER_103:
+            return th06::EDITION_CLASSIC;
+        case th06::VER_107:
+            return th06::EDITION_NEW_CLASSIC;
+        default:
+            return th06::EDITION_UNKNOWN;
+    }    
 }
 
 static size_t unpack_o(RpyBuf* buf) {
@@ -82,12 +96,12 @@ static size_t pack_nc(RpyBuf* buf) {
 
 static size_t unpack(RpyBuf* buf) {
     size_t (*unpack_fn)(RpyBuf*);
-    switch (get_edition(buf)) {
-        case th06::EDITION_ORIGINAL:
-        case th06::EDITION_CLASSIC:
+    switch (get_version(buf)) {
+        case th06::VER_102:
+        case th06::VER_103:
             unpack_fn = unpack_o;
             break;
-        case th06::EDITION_NEW_CLASSIC:
+        case th06::VER_107:
             unpack_fn = unpack_nc;
             break;
         default:
@@ -98,12 +112,12 @@ static size_t unpack(RpyBuf* buf) {
 
 static size_t pack(RpyBuf* buf) {
     size_t (*pack_fn)(RpyBuf*);
-    switch (get_edition(buf)) {
-        case th06::EDITION_ORIGINAL:
-        case th06::EDITION_CLASSIC:
+    switch (get_version(buf)) {
+        case th06::VER_102:
+        case th06::VER_103:
             pack_fn = pack_o;
             break;
-        case th06::EDITION_NEW_CLASSIC:
+        case th06::VER_107:
             pack_fn = pack_nc;
             break;
         default:
@@ -120,7 +134,7 @@ static void set_date(th06::ReplayData* msg, const std::string& date) {
 }
 
 static void parse_replay_header_original(th06::ReplayData* msg, const void* data) {
-    const th06_o_t* body = reinterpret_cast<const th06_o_t*>(data);
+    const body_th06_t* body = reinterpret_cast<const body_th06_t*>(data);
     set_date(msg, body->date());
     msg->set_shot(static_cast<th06::Shot>(body->shot()));
     msg->set_difficulty(static_cast<thdef::Difficulty>(body->difficulty()));
@@ -130,7 +144,7 @@ static void parse_replay_header_original(th06::ReplayData* msg, const void* data
 }
 
 static void parse_replay_header_classic(th06::ReplayData* msg, const void* data) {
-    const th06_c_t* body = reinterpret_cast<const th06_c_t*>(data);
+    const body_th06c_t* body = reinterpret_cast<const body_th06c_t*>(data);
     set_date(msg, body->date());
     msg->set_shot(static_cast<th06::Shot>(body->shot()));
     msg->set_difficulty(static_cast<thdef::Difficulty>(body->difficulty()));
@@ -140,7 +154,7 @@ static void parse_replay_header_classic(th06::ReplayData* msg, const void* data)
 }
 
 static void parse_replay_header_new_classic(th06::ReplayData* msg, const void* data) {
-    const th06_nc_t* body = reinterpret_cast<const th06_nc_t*>(data);
+    const body_th06nc_v107_t* body = reinterpret_cast<const body_th06nc_v107_t*>(data);
     set_date(msg, body->date());
     msg->set_shot(static_cast<th06::Shot>(body->shot()));
     th06::Mode mode = static_cast<th06::Mode>(body->mode());
@@ -155,7 +169,7 @@ static void parse_replay_header_new_classic(th06::ReplayData* msg, const void* d
 }
 
 static void parse_stage_header_original(th06::ReplayData* msg, const void* data) {
-    const th06_o_t* body = reinterpret_cast<const th06_o_t*>(data);
+    const body_th06_t* body = reinterpret_cast<const body_th06_t*>(data);
     for (size_t i = 0; i < body->stage_offsets()->size(); i++) {
         const auto sh = (*body->stage_offsets())[i]->stage_header();
         if (sh == nullptr)
@@ -173,7 +187,7 @@ static void parse_stage_header_original(th06::ReplayData* msg, const void* data)
 }
 
 static void parse_stage_header_classic(th06::ReplayData* msg, const void* data) {
-    const th06_c_t* body = reinterpret_cast<const th06_c_t*>(data);
+    const body_th06c_t* body = reinterpret_cast<const body_th06c_t*>(data);
     for (size_t i = 0; i < body->stage_offsets()->size(); i++) {
         const auto sh = (*body->stage_offsets())[i]->stage_header();
         if (sh == nullptr)
@@ -191,7 +205,7 @@ static void parse_stage_header_classic(th06::ReplayData* msg, const void* data) 
 }
 
 static void parse_stage_header_new_classic(th06::ReplayData* msg, const void* data) {
-    const th06_nc_t* body = reinterpret_cast<const th06_nc_t*>(data);
+    const body_th06nc_v107_t* body = reinterpret_cast<const body_th06nc_v107_t*>(data);
     for (size_t i = 0; i < body->stage_offsets()->size(); i++) {
         const auto sh = (*body->stage_offsets())[i]->stage_header();
         if (sh == nullptr)
@@ -215,17 +229,17 @@ static bool parse(const RpyBuf* buf, const RpyParseOptions* option) {
     void (*parse_replay_header)(th06::ReplayData*, const void*);
     void (*parse_stage_header)(th06::ReplayData*, const void*);
 
-    th06::Edition edition = get_edition(buf);
-    switch (edition) {
-        case th06::EDITION_ORIGINAL:
+    th06::Version version = get_version(buf);
+    switch (version) {
+        case th06::VER_102:
             parse_replay_header = parse_replay_header_original;
             parse_stage_header = parse_stage_header_original;
             break;
-        case th06::EDITION_CLASSIC:
+        case th06::VER_103:
             parse_replay_header = parse_replay_header_classic;
             parse_stage_header = parse_stage_header_classic;
             break;
-        case th06::EDITION_NEW_CLASSIC:
+        case th06::VER_107:
             parse_replay_header = parse_replay_header_new_classic;
             parse_stage_header = parse_stage_header_new_classic;
             break;
@@ -235,8 +249,8 @@ static bool parse(const RpyBuf* buf, const RpyParseOptions* option) {
 
     if (option != nullptr && option->include_replay_header) {
         msg.set_game(thdef::GameId::TH06);
-        msg.set_edition(edition);
-        msg.set_version(kd.version());
+        msg.set_edition(get_edition(version));
+        msg.set_version(version);
         parse_replay_header(&msg, kd.body());
     }
     if (option != nullptr && option->include_stage_header)
